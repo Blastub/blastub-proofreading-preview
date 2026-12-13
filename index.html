@@ -69,6 +69,16 @@
 		.info-card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
 		.grade-list { display: flex; gap: 8px; margin-top: 25px; }
 		.grade-list span { padding: 8px 12px; border: 1px solid var(--orange); border-radius: 4px; background: rgba(253,103,14,.12); color: var(--text); font-size: 12px; }
+		.grand-total { padding: 0 0 24px; }
+		.grand-total-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 14px; align-items: stretch; margin-top: 28px; }
+		.grand-total-panel .fundraiser-head { padding: 24px 24px 14px; }
+		.grand-total-panel h2 { margin: 8px 0 0; font: 700 clamp(38px, 5vw, 58px)/.95 'Barlow Condensed', sans-serif; text-transform: uppercase; }
+		.grand-total-panel .progress { margin: 0 24px 24px; }
+		.partner-card { display: flex; flex-direction: column; align-items: flex-start; }
+		.partner-card h3 { margin: 16px 0 10px; font: 700 34px/1 'Barlow Condensed', sans-serif; text-transform: uppercase; }
+		.partner-card p { margin: 0 0 18px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+		.partner-card .button { margin-top: auto; }
+		.partner-note { margin: 12px 0 0; color: var(--muted); font-size: 11px; }
 		.fundraiser { margin-top: 20px; }
 		.fundraiser-panel { overflow: hidden; border: 1px solid var(--line); border-radius: 9px; background: rgba(33,22,19,.92); box-shadow: 12px 12px 0 rgba(227,28,179,.12); }
 		.fundraiser-accent { height: 5px; background: linear-gradient(90deg,var(--magenta),var(--orange)); }
@@ -133,6 +143,9 @@
 			.classroom { grid-template-columns: 1fr; }
 			.info-card { min-height: 165px; }
 			.info-card h3 { margin-top: 25px; }
+			.grand-total-grid { grid-template-columns: 1fr; }
+			.grand-total-panel .fundraiser-head { padding: 22px 16px 14px; }
+			.grand-total-panel .progress { margin: 0 16px 16px; }
 			.fundraiser-head { grid-template-columns: 1fr; padding: 22px 16px 16px; }
 			.goal { text-align: left; }
 			.progress { margin: 0 16px 16px; }
@@ -214,7 +227,7 @@
 		</section>
 		<section class="section wrap fundraiser" id="fundraiser" style="padding-top:0">
 			<div class="eyebrow"><span class="dot"></span> Support the mission</div>
-			<h2>Join the $5,400 fundraiser.</h2>
+			<h2>Join the $4,000 fundraiser.</h2>
 			<div class="fundraiser-panel">
 				<div class="fundraiser-accent"></div>
 				<div class="fundraiser-head">
@@ -222,11 +235,11 @@
 						<span class="fundraiser-kicker">16-Square Mission Board</span>
 						<h2>Mission fundraiser</h2>
 					</div>
-					<div class="goal"><span>Goal</span><strong>$5,400</strong></div>
+					<div class="goal"><span>Goal</span><strong>$4,000</strong></div>
 				</div>
 				<div class="progress">
 					<div class="progress-row">
-						<div><strong id="fundraiserRaised">$0</strong> <span>raised of $5,400</span></div>
+						<div><strong id="fundraiserRaised">$0</strong> <span>raised of $4,000</span></div>
 						<span><b id="fundraiserPercent">0%</b> · <b id="fundraiserCount">0/16 squares</b></span>
 					</div>
 					<div class="progress-track"><div class="progress-fill" id="fundraiserFill"></div></div>
@@ -239,6 +252,38 @@
 					</div>
 					<span style="color:var(--muted);font-size:12px;align-self:center">Give one-time or partner monthly × 12 months</span>
 				</div>
+			</div>
+		</section>
+		<section class="section wrap grand-total" id="grand-total" aria-labelledby="grandTotalHeading">
+			<div class="eyebrow"><span class="dot"></span> Overall mission goal</div>
+			<div class="grand-total-grid">
+				<div class="fundraiser-panel grand-total-panel">
+					<div class="fundraiser-accent"></div>
+					<div class="fundraiser-head">
+						<div>
+							<span class="fundraiser-kicker">Annual ministry goal</span>
+							<h2 id="grandTotalHeading">Grand total</h2>
+						</div>
+						<div class="goal"><span>Goal</span><strong>$23,750</strong></div>
+					</div>
+					<div class="progress">
+						<div class="progress-row">
+							<div><strong id="sheetRaised">Loading…</strong> <span>raised of $23,750</span></div>
+							<span><b id="sheetPercent">—</b></span>
+						</div>
+						<div class="progress-track" role="progressbar" aria-label="Grand total fundraising progress" aria-valuemin="0" aria-valuemax="23750" aria-valuenow="0">
+							<div class="progress-fill" id="sheetFill"></div>
+						</div>
+						<p id="sheetStatus" aria-live="polite" style="margin:8px 0 0;color:var(--muted);font-size:11px"></p>
+					</div>
+				</div>
+				<article class="info-card partner-card">
+					<span class="info-label">Partner with me</span>
+					<h3>Help me keep moving forward in faith.</h3>
+					<p>Would you prayerfully consider partnering with my ministry in Guatemala?</p>
+					<a class="button" href="https://globalshore.org/staff-giving/" target="_blank" rel="noopener noreferrer">Partner with me <span aria-hidden="true">↗</span></a>
+					<span class="partner-note">Use code G030 or GU030 when giving.</span>
+				</article>
 			</div>
 		</section>
 	</main>
@@ -276,16 +321,18 @@
 		document.getElementById('year').textContent = new Date().getFullYear();
 
 		(function () {
-			const STORAGE_KEY = 'mission_fundraiser_5400_v1';
+			const STORAGE_KEY = 'mission_fundraiser_4000_v1';
+			const SHEET_GOAL = 23750;
+			const SHEET_VALUE_URL = 'https://docs.google.com/spreadsheets/d/1ObJNa8Z_MqkNX8uvmqSM3yWmUIW7hJRjMSloeMT68YI/gviz/tq?tqx=out:csv&gid=0&range=A1&headers=0';
 			const squares = [
-				{ id: 0, amount: 50, monthly: null }, { id: 1, amount: 300, monthly: 25 },
-				{ id: 2, amount: 100, monthly: null }, { id: 3, amount: 600, monthly: 50 },
-				{ id: 4, amount: 600, monthly: 50 }, { id: 5, amount: 50, monthly: null },
-				{ id: 6, amount: 1200, monthly: 100 }, { id: 7, amount: 100, monthly: null },
-				{ id: 8, amount: 100, monthly: null }, { id: 9, amount: 1200, monthly: 100 },
-				{ id: 10, amount: 50, monthly: null }, { id: 11, amount: 300, monthly: 25 },
-				{ id: 12, amount: 300, monthly: 25 }, { id: 13, amount: 100, monthly: null },
-				{ id: 14, amount: 300, monthly: 25 }, { id: 15, amount: 50, monthly: null }
+				{ id: 0, amount: 25, monthly: null }, { id: 1, amount: 150, monthly: 12.5 },
+				{ id: 2, amount: 75, monthly: null }, { id: 3, amount: 300, monthly: 25 },
+				{ id: 4, amount: 600, monthly: 50 }, { id: 5, amount: 25, monthly: null },
+				{ id: 6, amount: 1800, monthly: 150 }, { id: 7, amount: 75, monthly: null },
+				{ id: 8, amount: 75, monthly: null }, { id: 9, amount: 300, monthly: 25 },
+				{ id: 10, amount: 25, monthly: null }, { id: 11, amount: 150, monthly: 12.5 },
+				{ id: 12, amount: 150, monthly: 12.5 }, { id: 13, amount: 75, monthly: null },
+				{ id: 14, amount: 150, monthly: 12.5 }, { id: 15, amount: 25, monthly: null }
 			];
 			let state = { claims: {} };
 			try {
@@ -341,7 +388,50 @@
 				try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
 				catch (error) { console.warn('Could not save fundraiser state:', error); }
 			}
-			function currency(amount) { return '$' + amount.toLocaleString('en-US'); }
+			function currency(amount) {
+				return '$' + amount.toLocaleString('en-US', {
+					minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+					maximumFractionDigits: 2
+				});
+			}
+
+			async function updateSheetProgress() {
+				const amountEl = document.getElementById('sheetRaised');
+				const percentEl = document.getElementById('sheetPercent');
+				const fillEl = document.getElementById('sheetFill');
+				const trackEl = fillEl.parentElement;
+				const statusEl = document.getElementById('sheetStatus');
+
+				try {
+					const response = await fetch(SHEET_VALUE_URL, { cache: 'no-store' });
+					if (!response.ok) throw new Error('Google Sheets returned HTTP ' + response.status);
+
+					const csv = (await response.text()).trim();
+					const rawValue = csv.split(/\r?\n/, 1)[0]
+						.replace(/^"/, '')
+						.replace(/"$/, '')
+						.replace(/""/g, '"')
+						.trim();
+					const amount = Number(rawValue.replace(/[$,\s]/g, ''));
+					if (!rawValue || !Number.isFinite(amount) || amount < 0) {
+						throw new Error('The specified cell does not contain a valid non-negative amount.');
+					}
+
+					const percent = Math.min(100, Math.round((amount / SHEET_GOAL) * 100));
+					amountEl.textContent = currency(amount);
+					percentEl.textContent = percent + '%';
+					fillEl.style.width = percent + '%';
+					trackEl.setAttribute('aria-valuenow', String(Math.min(amount, SHEET_GOAL)));
+					statusEl.textContent = '';
+				} catch (error) {
+					console.warn('Could not load fundraiser total from Google Sheets:', error);
+					amountEl.textContent = 'Unavailable';
+					percentEl.textContent = '—';
+					fillEl.style.width = '0%';
+					trackEl.setAttribute('aria-valuenow', '0');
+					statusEl.textContent = 'Could not load A1. Make the value publicly readable and try again.';
+				}
+			}
 
 			function render() {
 				grid.innerHTML = '';
@@ -357,15 +447,15 @@
 						const monthly = claim.pledgeType === 'monthly';
 						button.innerHTML = '<span class="square-amount">' + currency(square.amount) + '</span>' +
 							'<span class="square-name">' + escapeHtml(claim.name) + '</span>' +
-							'<span class="square-detail">' + (monthly ? '$' + square.monthly + '/month × 12' : 'Claimed') + '</span>';
+							'<span class="square-detail">' + (monthly ? currency(square.monthly) + '/month × 12' : 'Claimed') + '</span>';
 					} else {
 						button.innerHTML = '<span class="square-amount">' + currency(square.amount) + '</span>' +
-							'<span class="square-detail">' + (square.monthly ? '$' + square.monthly + '/month × 12' : 'One-time gift') + '</span>';
+							'<span class="square-detail">' + (square.monthly ? currency(square.monthly) + '/month × 12' : 'One-time gift') + '</span>';
 					}
 					button.addEventListener('click', () => openModal(square.id));
 					grid.appendChild(button);
 				});
-				const percent = Math.min(100, Math.round(raised / 5400 * 100));
+				const percent = Math.min(100, Math.round(raised / 4000 * 100));
 				document.getElementById('fundraiserRaised').textContent = currency(raised);
 				document.getElementById('fundraiserPercent').textContent = percent + '%';
 				document.getElementById('fundraiserCount').textContent = claimed + '/16 squares';
@@ -385,8 +475,8 @@
 				document.getElementById('claimHeading').textContent = currency(square.amount) + ' Square';
 				document.getElementById('claimTier').textContent = 'Mission Square';
 				document.getElementById('claimHint').textContent = square.monthly
-					? 'Give ' + currency(square.amount) + ' one-time, or partner at $' + square.monthly + '/month for 12 months.'
-					: 'One-time gift of ' + currency(square.amount) + ' toward the $5,400 goal.';
+					? 'Give ' + currency(square.amount) + ' one-time, or partner at ' + currency(square.monthly) + '/month for 12 months.'
+					: 'One-time gift of ' + currency(square.amount) + ' toward the $4,000 goal.';
 				nameInput.value = claim ? claim.name : '';
 				const pledge = claim && square.monthly ? claim.pledgeType : 'one-time';
 				const radio = form.querySelector('input[name="pledgeType"][value="' + pledge + '"]');
@@ -440,6 +530,8 @@
 			});
 			updateAdminControls();
 			render();
+			updateSheetProgress();
+			window.setInterval(updateSheetProgress, 5 * 60 * 1000);
 		})();
 	</script>
 </body>
